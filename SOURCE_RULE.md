@@ -21,4 +21,4 @@ Other texts are added to this table when work on them starts. `SURVEY.md` lists 
 
 ## What is published and what is held back
 
-The book's footer reads: "All rights reserved with publisher. Not for commercial or non-commercial distribution." The Sanskrit of the Yajurveda is published here. The book's transliteration and English translation are kept out of this public repository until the owner decides; they are used privately only to check the Sanskrit. The PDF itself and its page images are not committed.
+The book's footer reads: "All rights reserved with publisher. Not for commercial or non-commercial distribution." The Sanskrit of the Yajurveda is published here. The book's transliteration and English translation are kept out of this public repository, because the publisher does not allow their distribution; they are used privately only to check the Sanskrit. The transliteration shown on the site (`data/yajurveda/iast/`) is not the book's: `tools/translit_iast.py` makes it from the repo's own Sanskrit, letter by letter. The PDF itself and its page images are not committed.

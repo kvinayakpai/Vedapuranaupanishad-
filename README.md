@@ -28,6 +28,7 @@ python3 tools/segment_yv.py work/yv_chars.json work/yv_lines.json
 python3 tools/build_mantras.py work/yv_lines.json work/yv_mantras.json
 python3 tools/report_yv.py work/yv_mantras.json
 python3 tools/export_yv.py work/yv_mantras.json data/yajurveda
+python3 tools/translit_iast.py data/yajurveda
 ```
 
 ## Chapters

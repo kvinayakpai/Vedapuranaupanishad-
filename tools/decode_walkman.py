@@ -16,10 +16,10 @@ put('F', {'d': 'क', 'x': 'ग', 'Ä': 'ङ', 'p': 'च', 'N': 'छ', 't': 'ज
           'o': 'व', 'l': 'स', 'g': 'ह', 'G': 'ळ', 'æ': 'द्र', 'K': 'ज्ञ', '¼': 'द्ध', '|': 'द्य', '}': 'द्व', 'J': 'श्र',
           'Ø': 'क्र', 'Á': 'द्म', ':': 'रू', '#': 'रु', 'Ñ': 'कृ', 'à': 'ह्व', 'í': 'द्द', 'â': 'हृ',
           'Â': 'न्न', 'Ï': 'स्र', 'ã': 'ह्म', 'á': 'ह्य', '‰': 'द्भ', 'Ê': 'ह्ण', 'É': 'ह्न', 'ƒ': 'क्त', 'ß': 'ह्र',
-          '†': 'ङ्घ', 'ChanakyaB:X': 'ङ्ग', 'Chanakyas:ü': 'श्र',
+          '†': 'ङ्घ', 'ChanakyaB:X': 'ङ्ग',
           'ChanakyaB:V': 'ङ्क', '…': 'ङ्ख', 'ChanakyaB:b': 'ड्ढ'})
 # half consonants (take the ा stem k to become full)
-put('A', {'D': 'क्', '[': 'ख्', 'X': 'ग्', '?': 'घ्', 'P': 'च्', 'T': 'ज्', '.': 'ण्', 'R': 'त्', 'F': 'थ्', 'è': 'ध्',
+put('A', {'Chanakyas:ü': 'श्र्', 'D': 'क्', '[': 'ख्', 'X': 'ग्', '?': 'घ्', 'P': 'च्', 'T': 'ज्', '.': 'ण्', 'R': 'त्', 'F': 'थ्', 'è': 'ध्',
           'U': 'न्', 'I': 'प्', 'C': 'ब्', 'H': 'भ्', 'E': 'म्', 'Y': 'ल्', 'O': 'व्', "'": 'श्', 'Ü': 'श्', '"': 'ष्',
           'L': 'स्', '{': 'क्ष्', 'Ù': 'त्त्', '=': 'त्र्', '×': 'ञ्', 'Õ': 'य्', '‹': 'ष्ट्व्'})
 put('S', {'z': 'र', 'ª': 'र', 'Ô': 'य'})
@@ -122,6 +122,9 @@ def decode(glyphs, unknown=None):
                 cur.indep = INDEP_SIGN[(cur.indep, val)]; continue
             if cur.vow == 'ा' and val == 'े': cur.vow = 'ो'
             elif cur.vow == 'ा' and val == 'ै': cur.vow = 'ौ'
+            elif cur.vow == 'े' and val == 'ा': cur.vow = 'ो'      # ा set after a reph glyph (8.11, p209)
+            elif cur.vow == 'ै' and val == 'ा': cur.vow = 'ौ'
+            elif cur.vow == val: pass                             # a sign printed twice in the text layer (1.27, p49)
             else: cur.vow += val
         elif kind == 'P':
             pend = val; pend_acc = acc

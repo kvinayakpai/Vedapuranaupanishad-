@@ -24,3 +24,15 @@ Result for all 40 chapters: 1,976 mantras, every chapter numbered 1 to N without
 - Two dandas are written ॥. The book's ँ२॥ (as in म॒हाँ२॥ऽइन्द्रो॑, page 197) is kept as printed.
 - A word the book breaks across lines with a hyphen is joined; other line wraps become spaces.
 - Spellings are the book's, including the doubled letters after r.
+
+## Fixes made on Dec 12
+
+- `Chanakyas:ü` is a half श्र् that the ा stem completes (its one use, 9.8 श्रि॒यैधि॑, PDF page 246). It had been read as a full श्र, which left a stray ा.
+- े followed by ा in one syllable is ो (8.11 हर्यो॑र्द्धा॒ना, PDF page 209, where the reph glyph sits between them); ै then ा is ौ.
+- A vowel sign that the text layer repeats is read once (1.27 त्रैष्टु॑भेन, PDF page 49, where ु is in the text layer twice and printed once).
+- A devatā/ṛṣi heading that runs onto a second line is joined (1.22, 5.29, 5.30, 9.26, 11.58, 18.62, 21.29, 32.3).
+All three letter fixes were checked against the page image.
+
+## Generated transliteration
+
+`tools/translit_iast.py` writes `data/yajurveda/iast/NN.json` from `data/yajurveda/sa/`: IAST, ं and ꣳ as ṁ, ँ as m̐, ः as ḥ, ऽ as ', dandas as | and ||. The accents follow the Devanagari marks: a line below (U+0331) for the anudātta, a stroke above (U+030D) for the svarita, on the vowel of the syllable.

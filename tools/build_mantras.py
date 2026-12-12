@@ -33,6 +33,8 @@ def run(src, dst):
                         mantras.append(last); sa = []; heads = []
                 elif k == 'head' or (k == 'en' and re.match(r'\s*\d+\s*\.?\s*\(', L['text'])):
                     heads.append(L['text'])
+                elif k == 'en' and heads and not sa and ' '.join(heads).count('(') > ' '.join(heads).count(')'):
+                    heads.append(L['text'])                # header that runs onto a second line (1.22, 5.29 …)
                 elif k == 'iast' and last is not None and not sa:
                     last['iast'].append(L['text'])
                 elif k == 'en' and last is not None and not sa and not heads:
