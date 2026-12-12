@@ -1,0 +1,124 @@
+/* Yajurveda reader. All text comes from data/yajurveda/ (made by tools/ from the book);
+   this code only arranges it. */
+'use strict';
+const D = 'data/yajurveda/';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DEV = '०१२३४५६७८९';
+const num = (n) => String(n).replace(/\d/g, (d) => DEV[d]);
+const pad = (n) => String(n).padStart(2, '0');
+const cache = {};
+const get = (p) => cache[p] || (cache[p] = fetch(p).then((r) => { if (!r.ok) throw new Error(p); return r.json(); }));
+const S = { view: 'chapters', ch: 0, m: 0, accents: localStorage.getItem('yv-accents') !== 'off', heads: localStorage.getItem('yv-heads') === 'on' };
+let INDEX = null;
+
+const ACC = /[॒॑]/g;
+const show = (t) => (S.accents ? t : t.replace(ACC, ''));
+const plain = (t) => t.replace(ACC, '').replace(/ꣳ/g, 'ं').replace(/[ऽ॥।\s]/g, '');
+const chapterName = (n) => `अध्यायः ${num(n)}`;
+const chFiles = (n) => Promise.all([get(`${D}sa/${pad(n)}.json`), get(`${D}mantras/${pad(n)}.json`)]);
+const keysOf = (sa) => Object.keys(sa).sort((a, b) => Number(a.split('.')[1]) - Number(b.split('.')[1]));
+window.go = (h) => { if (location.hash === h) route(); else location.hash = h; };
+
+function grid(sel) {
+  return '<div class="ch-grid">' + `<button class="ch-btn ch-btn-all${sel ? '' : ' active'}" onclick="go('#/')">All</button>` +
+    INDEX.map((c) => `<button class="ch-btn${c.chapter === sel ? ' active' : ''}" onclick="go('#/${c.chapter}')">${c.chapter}</button>`).join('') + '</div>';
+}
+function toolsBar() {
+  return `<div class="tools"><button class="${S.accents ? 'on' : ''}" onclick="toggle('accents')">Accent marks</button>` +
+    `<button class="${S.heads ? 'on' : ''}" onclick="toggle('heads')">Devatā and ṛṣi</button></div>`;
+}
+window.toggle = (k) => { S[k] = !S[k]; localStorage.setItem('yv-' + k, S[k] ? 'on' : 'off'); route(); };
+
+function card(k, t, md, extra = '') {
+  const [c, m] = k.split('.');
+  const pages = md.pages.map((p) => `PDF p. ${p}`).join(', ');
+  const note = md.printed ? `<div class="sl-note">The book prints this mantra's number as ॥${esc(md.printed)}॥.</div>` : '';
+  const head = S.heads && md.head ? `<div class="sl-head">${esc(md.head)}</div>` : '';
+  return `<div class="sl-card${extra}" id="m-${m}"><div class="sl-ref"><a class="ref-link" onclick="go('#/m/${k}')">${c}.${m}</a></div>${head}` +
+    `<div class="sl-verse">${esc(show(t))}</div>${note}<div class="sl-page">${pages}</div></div>`;
+}
+
+async function renderChapters() {
+  const root = $('view-chapters');
+  if (!S.ch) {
+    const total = INDEX.reduce((a, c) => a + c.mantras, 0);
+    root.innerHTML = grid(0) + `<div class="ch-list-wrap"><div class="ch-hd">40 chapters · ${total} mantras</div>` +
+      INDEX.map((c) => `<div class="ch-row" onclick="go('#/${c.chapter}')"><span><span class="sa">${chapterName(c.chapter)}</span></span><span class="n">${c.mantras} mantras · PDF pp. ${c.pages[0]}–${c.pages[1]}</span></div>`).join('') +
+      `</div><div class="about">The Sanskrit is that of Dr. Tulsi Ram's edition of the Yajurveda (Paropakarini Sabha, Ajmer), read letter for letter from the book with its accent marks: the underline is the anudātta and the stroke above is the svarita. Nothing is added to the book. The book's transliteration and English translation are not shown here yet.</div>`;
+    return;
+  }
+  const c = INDEX.find((x) => x.chapter === S.ch);
+  if (!c) { root.innerHTML = grid(S.ch) + '<div class="empty">—</div>'; return; }
+  root.innerHTML = grid(S.ch) + '<div class="empty">Loading…</div>';
+  const [sa, md] = await chFiles(S.ch);
+  if (S.view !== 'chapters' || S.ch !== c.chapter) return;
+  const cards = keysOf(sa).map((k) => card(k, sa[k], md[k], Number(k.split('.')[1]) === S.m ? ' target' : '')).join('');
+  root.innerHTML = grid(S.ch) + `<div class="ch-list-wrap"><div class="ch-hd sa">${chapterName(S.ch)}</div><div class="ch-sub">${c.mantras} mantras · PDF pp. ${c.pages[0]}–${c.pages[1]}</div>${toolsBar()}${cards}` +
+    (c.end ? `<div class="colophon sa">${esc(c.end)}</div>` : '') + pager(S.ch) + '</div>';
+  const t = S.m && $('m-' + S.m);
+  if (t) t.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0);
+}
+function pager(n) {
+  const prev = n > 1 ? `onclick="go('#/${n - 1}')"` : 'disabled', next = n < INDEX.length ? `onclick="go('#/${n + 1}')"` : 'disabled';
+  return `<div class="pager"><button ${prev}>← Chapter ${n - 1 || ''}</button><button ${next}>Chapter ${n < INDEX.length ? n + 1 : ''} →</button></div>`;
+}
+
+async function renderFocus() {
+  const root = $('view-focus');
+  if (!S.ch) { S.ch = 1; S.m = 1; }
+  const [sa, md] = await chFiles(S.ch);
+  const keys = keysOf(sa);
+  let i = keys.indexOf(`${S.ch}.${S.m}`); if (i < 0) i = 0;
+  const k = keys[i];
+  const prev = i > 0 ? keys[i - 1] : (S.ch > 1 ? `${S.ch - 1}.${INDEX[S.ch - 2].mantras}` : null);
+  const next = i < keys.length - 1 ? keys[i + 1] : (S.ch < INDEX.length ? `${S.ch + 1}.1` : null);
+  root.innerHTML = `<div class="ch-list-wrap">${toolsBar()}<div class="focus-card sl-card"><div class="ref">${k}</div>` +
+    (S.heads && md[k].head ? `<div class="sl-head">${esc(md[k].head)}</div>` : '') +
+    `<div class="sl-verse">${esc(show(sa[k]))}</div><div class="sl-page">${md[k].pages.map((p) => `PDF p. ${p}`).join(', ')} · <a class="ref-link" onclick="go('#/${S.ch}/${k.split('.')[1]}')">in chapter ${S.ch}</a></div></div>` +
+    `<div class="pager"><button ${prev ? `onclick="go('#/m/${prev}')"` : 'disabled'}>← ${prev || ''}</button><button ${next ? `onclick="go('#/m/${next}')"` : 'disabled'}>${next || ''} →</button></div></div>`;
+  window.scrollTo(0, 0);
+}
+
+let ALL = null;
+async function loadAll() {
+  if (ALL) return ALL;
+  const parts = await Promise.all(INDEX.map((c) => chFiles(c.chapter)));
+  ALL = [];
+  parts.forEach(([sa, md]) => keysOf(sa).forEach((k) => ALL.push({ k, t: sa[k], p: plain(sa[k]), md: md[k] })));
+  return ALL;
+}
+async function renderSearch(q) {
+  const root = $('view-search');
+  const needle = plain(q);
+  if (!needle) { root.innerHTML = '<div class="empty">Type a word in Devanāgarī.</div>'; return; }
+  root.innerHTML = '<div class="empty">Searching…</div>';
+  const all = await loadAll();
+  if ($('q').value.trim() !== q) return;
+  const hits = all.filter((x) => x.p.includes(needle));
+  root.innerHTML = `<div class="ch-list-wrap"><div class="ch-hd">${hits.length} mantra${hits.length === 1 ? '' : 's'}</div>` +
+    hits.slice(0, 200).map((x) => card(x.k, x.t, x.md)).join('') + (hits.length > 200 ? '<div class="empty">Showing the first 200.</div>' : '') + '</div>';
+}
+
+function setView(v) {
+  S.view = v;
+  for (const x of ['chapters', 'focus', 'search']) $('view-' + x).hidden = x !== v;
+  document.querySelectorAll('#view-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.view === v));
+}
+async function route() {
+  if (!INDEX) INDEX = (await get(D + 'index.json')).chapters;
+  const h = location.hash.replace(/^#\/?/, '');
+  let m;
+  if ((m = h.match(/^m\/(\d+)\.(\d+)$/))) { S.ch = +m[1]; S.m = +m[2]; setView('focus'); return renderFocus(); }
+  if (h === 'focus') { setView('focus'); return renderFocus(); }
+  if ((m = h.match(/^search\/(.*)$/))) { const q = decodeURIComponent(m[1]); $('q').value = q; setView('search'); return renderSearch(q); }
+  m = h.match(/^(\d+)(?:\/(\d+))?$/);
+  S.ch = m ? +m[1] : 0; S.m = m && m[2] ? +m[2] : 0;
+  setView('chapters'); return renderChapters();
+}
+document.querySelectorAll('#view-tabs button').forEach((b) => b.addEventListener('click', () => go(b.dataset.view === 'focus' ? (S.ch ? `#/m/${S.ch}.${S.m || 1}` : '#/focus') : (S.ch ? `#/${S.ch}` : '#/'))));
+let timer = null;
+$('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { const q = $('q').value.trim(); go(q ? '#/search/' + encodeURIComponent(q) : '#/'); }, 300); });
+window.addEventListener('hashchange', route);
+route().then(() => { $('stats').textContent = `${INDEX.length} chapters · ${INDEX.reduce((a, c) => a + c.mantras, 0)} mantras`; })
+  .catch((e) => { $('view-chapters').innerHTML = `<div class="empty">Could not load the text (${esc(e.message)}).</div>`; });
