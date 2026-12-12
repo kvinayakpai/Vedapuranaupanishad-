@@ -1,5 +1,6 @@
 /* Additions for this collection, in the same look as the Gītā and Rāmāyaṇa viewers. */
 .sa, .sl-verse { font-family: 'Tiro Devanagari Sanskrit', 'Noto Sans Devanagari', serif; }
+body.kn .sa, body.kn .sl-verse { font-family: 'Tiro Kannada', 'Noto Sans Kannada', 'Tiro Devanagari Sanskrit', serif; }
 .sl-verse { font-size: 19px; line-height: 2.05; }
 .sl-iast { font-family: 'Noto Serif', serif; font-size: 15px; line-height: 1.6; color: var(--ink-soft); margin-top: 4px; }
 .focus-card .sl-iast { font-size: 18px; }

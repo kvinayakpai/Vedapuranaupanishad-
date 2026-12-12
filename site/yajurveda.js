@@ -9,16 +9,21 @@ const num = (n) => String(n).replace(/\d/g, (d) => DEV[d]);
 const pad = (n) => String(n).padStart(2, '0');
 const cache = {};
 const get = (p) => cache[p] || (cache[p] = fetch(p, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(p); return r.json(); }));
-const S = { view: 'chapters', ch: 0, m: 0, accents: localStorage.getItem('yv-accents') !== 'off', heads: localStorage.getItem('yv-heads') === 'on', iast: localStorage.getItem('yv-iast') !== 'off' };
+const S = { view: 'chapters', ch: 0, m: 0, accents: localStorage.getItem('yv-accents') !== 'off', heads: localStorage.getItem('yv-heads') === 'on', iast: localStorage.getItem('yv-iast') !== 'off', kn: localStorage.getItem('yv-kn') === 'on' };
 let INDEX = null;
 
 const ACC = /[॒॑\u1cd5]/g;
-const show = (t) => (S.accents ? t : t.replace(ACC, ''));
+/* Kannada script: the same letters, one to one (ꣳ, which Kannada lacks, as ಗ್ಂ). Marks and dandas stay. */
+const KEEP = new Set([0x951, 0x952, 0x964, 0x965]);
+const toKn = (t) => t.replace(/\ua8f3/g, 'ಗ್ಂ').replace(/[\u0901-\u096f]/g, (c) => (KEEP.has(c.charCodeAt(0)) ? c : String.fromCharCode(c.charCodeAt(0) + 0x380)));
+const toDev = (t) => t.replace(/ಗ್ಂ/g, '\ua8f3').replace(/[\u0c81-\u0cef]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x380));
+const scr = (t) => (S.kn ? toKn(t) : t);
+const show = (t) => scr(S.accents ? t : t.replace(ACC, ''));
 const IACC = /[\u0331\u030d]/g;
 const showI = (t) => (S.accents ? t : t.replace(IACC, ''));
 const latin = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
 const plain = (t) => t.replace(ACC, '').replace(/ꣳ/g, 'ं').replace(/[ऽ॥।\s]/g, '');
-const chapterName = (n) => `अध्यायः ${num(n)}`;
+const chapterName = (n) => scr(`अध्यायः ${num(n)}`);
 const chFiles = (n) => Promise.all([get(`${D}sa/${pad(n)}.json`), get(`${D}mantras/${pad(n)}.json`), get(`${D}iast/${pad(n)}.json`)]);
 const keysOf = (sa) => Object.keys(sa).sort((a, b) => Number(a.split('.')[1]) - Number(b.split('.')[1]));
 window.go = (h) => { if (location.hash === h) route(); else location.hash = h; };
@@ -30,6 +35,7 @@ function grid(sel) {
 function toolsBar() {
   return `<div class="tools"><button class="${S.accents ? 'on' : ''}" onclick="toggle('accents')">Accent marks</button>` +
     `<button class="${S.iast ? 'on' : ''}" onclick="toggle('iast')">Transliteration</button>` +
+    `<button class="${S.kn ? 'on' : ''}" onclick="toggle('kn')">ಕನ್ನಡ script</button>` +
     `<button class="${S.heads ? 'on' : ''}" onclick="toggle('heads')">Devatā and ṛṣi</button></div>`;
 }
 window.toggle = (k) => { S[k] = !S[k]; localStorage.setItem('yv-' + k, S[k] ? 'on' : 'off'); route(); };
@@ -37,7 +43,7 @@ window.toggle = (k) => { S[k] = !S[k]; localStorage.setItem('yv-' + k, S[k] ? 'o
 function card(k, t, md, ia, extra = '') {
   const [c, m] = k.split('.');
   const pages = md.pages.map((p) => `PDF p. ${p}`).join(', ');
-  const note = md.printed ? `<div class="sl-note">The book prints this mantra's number as ॥${esc(md.printed)}॥.</div>` : '';
+  const note = md.printed ? `<div class="sl-note">The book prints this mantra's number as ${esc(scr('॥' + md.printed + '॥'))}.</div>` : '';
   const head = S.heads && md.head ? `<div class="sl-head">${esc(md.head)}</div>` : '';
   return `<div class="sl-card${extra}" id="m-${m}"><div class="sl-ref"><a class="ref-link" onclick="go('#/m/${k}')">${c}.${m}</a></div>${head}` +
     `<div class="sl-verse">${esc(show(t))}</div>${S.iast && ia ? `<div class="sl-iast">${esc(showI(ia))}</div>` : ''}${note}<div class="sl-page">${pages}</div></div>`;
@@ -49,7 +55,7 @@ async function renderChapters() {
     const total = INDEX.reduce((a, c) => a + c.mantras, 0);
     root.innerHTML = grid(0) + `<div class="ch-list-wrap"><div class="ch-hd">40 chapters · ${total} mantras</div>` +
       INDEX.map((c) => `<div class="ch-row" onclick="go('#/${c.chapter}')"><span><span class="sa">${chapterName(c.chapter)}</span></span><span class="n">${c.mantras} mantras · PDF pp. ${c.pages[0]}–${c.pages[1]}</span></div>`).join('') +
-      `</div><div class="about">The Sanskrit is that of Dr. Tulsi Ram's edition of the Yajurveda (Paropakarini Sabha, Ajmer), read letter for letter from the book with its accent marks: the underline is the anudātta and the stroke above is the svarita. Nothing is added to the Sanskrit. The transliteration under each mantra is not the book's: it is generated from this Sanskrit letter by letter (IAST, with the same accent marks: a line below for the anudātta, a stroke above for the svarita). The book's own transliteration and English translation are not shown, because the publisher does not allow their distribution.</div>`;
+      `</div><div class="about">The Sanskrit is that of Dr. Tulsi Ram's edition of the Yajurveda (Paropakarini Sabha, Ajmer), read letter for letter from the book with its accent marks: the underline is the anudātta and the stroke above is the svarita. Nothing is added to the Sanskrit. The transliteration under each mantra is not the book's: it is generated from this Sanskrit letter by letter (IAST, with the same accent marks: a line below for the anudātta, a stroke above for the svarita). The book's own transliteration and English translation are not shown, because the publisher does not allow their distribution. The ಕನ್ನಡ script button shows the same Sanskrit in Kannada letters, also generated letter by letter; it is not a translation.</div>`;
     return;
   }
   const c = INDEX.find((x) => x.chapter === S.ch);
@@ -59,7 +65,7 @@ async function renderChapters() {
   if (S.view !== 'chapters' || S.ch !== c.chapter) return;
   const cards = keysOf(sa).map((k) => card(k, sa[k], md[k], ia[k], Number(k.split('.')[1]) === S.m ? ' target' : '')).join('');
   root.innerHTML = grid(S.ch) + `<div class="ch-list-wrap"><div class="ch-hd sa">${chapterName(S.ch)}</div><div class="ch-sub">${c.mantras} mantras · PDF pp. ${c.pages[0]}–${c.pages[1]}</div>${toolsBar()}${cards}` +
-    (c.end ? `<div class="colophon sa">${esc(c.end)}</div>` : '') + pager(S.ch) + '</div>';
+    (c.end ? `<div class="colophon sa">${esc(scr(c.end))}</div>` : '') + pager(S.ch) + '</div>';
   const t = S.m && $('m-' + S.m);
   if (t) t.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0);
 }
@@ -95,8 +101,8 @@ async function loadAll() {
 async function renderSearch(q) {
   const root = $('view-search');
   const lat = /[a-z]/i.test(q);
-  const needle = lat ? latin(q) : plain(q);
-  if (!needle) { root.innerHTML = '<div class="empty">Type a word in Devanāgarī or in Roman letters.</div>'; return; }
+  const needle = lat ? latin(q) : plain(toDev(q));
+  if (!needle) { root.innerHTML = '<div class="empty">Type a word in Devanāgarī, Kannada or Roman letters.</div>'; return; }
   root.innerHTML = '<div class="empty">Searching…</div>';
   const all = await loadAll();
   if ($('q').value.trim() !== q) return;
@@ -111,6 +117,7 @@ function setView(v) {
   document.querySelectorAll('#view-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.view === v));
 }
 async function route() {
+  document.body.classList.toggle('kn', S.kn);
   if (!INDEX) INDEX = (await get(D + 'index.json')).chapters;
   const h = location.hash.replace(/^#\/?/, '');
   let m;

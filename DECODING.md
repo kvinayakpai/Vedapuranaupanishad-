@@ -39,3 +39,7 @@ All three letter fixes were checked against the page image.
 ## Generated transliteration
 
 `tools/translit_iast.py` writes `data/yajurveda/iast/NN.json` from `data/yajurveda/sa/`: IAST, ं and ꣳ as ṁ, ँ as m̐, ः as ḥ, ऽ as ', dandas as | and ||. The accents follow the Devanagari marks: a line below (U+0331) for the anudātta, a stroke above (U+030D) for the svarita, on the vowel of the syllable.
+
+## Kannada script
+
+The reader's ಕನ್ನಡ script button shows the same Sanskrit in Kannada letters, converted in the page (`site/yajurveda.js`, `toKn`) letter for letter: each Devanagari letter has one Kannada letter, ए and ओ become ಏ and ಓ (Sanskrit e and o are long), and ꣳ, which Kannada has no letter for, is written ಗ್ಂ. The accent marks, the cup below and the dandas stay as they are. It is a change of script, not a translation: the book's only translation is its English, which the publisher does not allow to be shared.
