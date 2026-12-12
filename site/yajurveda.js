@@ -8,7 +8,7 @@ const DEV = '०१२३४५६७८९';
 const num = (n) => String(n).replace(/\d/g, (d) => DEV[d]);
 const pad = (n) => String(n).padStart(2, '0');
 const cache = {};
-const get = (p) => cache[p] || (cache[p] = fetch(p).then((r) => { if (!r.ok) throw new Error(p); return r.json(); }));
+const get = (p) => cache[p] || (cache[p] = fetch(p, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(p); return r.json(); }));
 const S = { view: 'chapters', ch: 0, m: 0, accents: localStorage.getItem('yv-accents') !== 'off', heads: localStorage.getItem('yv-heads') === 'on' };
 let INDEX = null;
 
