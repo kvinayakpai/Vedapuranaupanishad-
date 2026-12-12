@@ -38,6 +38,12 @@ for g, n in zip('úûüýþÿö÷øù', range(10)):
 ACC = {'Æ': ANU, 'É': ANU, 'Ê': ANU, '¼': SVA, '×': SVA}
 INDEP_SIGN = {('अ', 'ा'): 'आ', ('आ', 'े'): 'ओ', ('आ', 'ै'): 'औ', ('ए', 'े'): 'ऐ', ('इ', 'R'): 'ई'}
 
+def order(acc, mods):
+    """ं ँ ः go before the accent marks (browsers draw a broken glyph otherwise); ꣳ, a letter, stays after."""
+    marks = ''.join(m for m in mods if m in 'ंँः')
+    rest = ''.join(m for m in mods if m not in 'ंँः')
+    return marks + acc + rest
+
 class Syl:
     __slots__ = ('cons', 'vow', 'mods', 'reph', 'pre', 'indep', 'acc')
     def __init__(self):
@@ -47,14 +53,14 @@ class Syl:
     def text(self):
         acc = ''.join(sorted(set(self.acc), key=self.acc.index))
         if self.indep:
-            return ('र्' if self.reph else '') + self.indep + self.vow + acc + self.mods
+            return ('र्' if self.reph else '') + self.indep + self.vow + order(acc, self.mods)
         out = ('र्' if self.reph else '') + self.cons
         mods = self.mods
         if self.pre is not None:
             out += 'ि'
             if self.pre[0]: out = 'र्' + out
             mods = self.pre[1] + mods
-        return out + self.vow + acc + mods
+        return out + self.vow + order(acc, mods)
 
 def decode(glyphs, unknown=None):
     out = []; pend = None; pend_acc = ''; cur = None

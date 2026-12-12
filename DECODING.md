@@ -19,7 +19,7 @@ Result for all 40 chapters: 1,976 mantras, every chapter numbered 1 to N without
 
 ## Conventions in the data
 
-- Accents: anudātta is U+0952 ( ॒ ), svarita U+0951 ( ॑ ), placed after the vowel sign and before ं, ः or ꣳ.
+- Accents: anudātta is U+0952 ( ॒ ), svarita U+0951 ( ॑ ), placed after the vowel sign and after ं, ँ or ः (browsers draw a broken glyph when the accent comes first), and before ꣳ.
 - The book's nasal sign before sibilants is written ꣳ (U+A8F3).
 - Two dandas are written ॥. The book's ँ२॥ (as in म॒हाँ२॥ऽइन्द्रो॑, page 197) is kept as printed.
 - A word the book breaks across lines with a hyphen is joined; other line wraps become spaces.
