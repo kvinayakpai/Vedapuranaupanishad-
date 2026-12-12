@@ -12,4 +12,4 @@ Next
 - Next text, when he picks it.
 
 Open questions
-- GitHub Pages: switch on in Settings > Pages (main, root) for the site to be served.
+- GitHub Pages is on (main, root); the landing page and reader load on the live site (checked Dec 12). ं ँ ः now come before the accent marks so browsers draw them.
