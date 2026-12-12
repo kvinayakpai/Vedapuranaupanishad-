@@ -6,7 +6,7 @@ transliteration, which stays unpublished (see SOURCE_RULE.md).
 Conventions
 - ं and ꣳ -> ṁ, ँ -> m̐, ः -> ḥ, ऽ -> ', । -> |, ॥ -> ||, Devanagari digits -> 0-9.
 - Accents follow the Devanagari marks: anudātta (॒) -> a line below the vowel (U+0331),
-  svarita (॑) -> a stroke above the vowel (U+030D). Udātta is unmarked, as in the Devanagari.
+  svarita (॑), and the cup printed below (U+1CD5), -> a stroke above the vowel (U+030D). Udātta is unmarked, as in the Devanagari.
 
 python3 tools/translit_iast.py data/yajurveda   # writes data/yajurveda/iast/NN.json
 """
@@ -20,7 +20,7 @@ C = dict(zip('कखगघङचछजझञटठडढणतथदधनपफ
              'k kh g gh ṅ c ch j jh ñ ṭ ṭh ḍ ḍh ṇ t th d dh n p ph b bh m y r l v ś ṣ s h ḷ'.split()))
 OTHER = {'ं': 'ṁ', 'ꣳ': 'ṁ', 'ँ': 'm̐', 'ः': 'ḥ', 'ऽ': "'", '।': '|', '॥': '||', 'ॐ': 'oṁ', '-': '-', ' ': ' '}
 DIG = dict(zip('०१२३४५६७८९', '0123456789'))
-ACC = {'॒': '̱', '॑': '̍'}
+ACC = {'॒': '̱', '॑': '̍', '\u1cd5': '̍'}
 VOWELS = set('aāiīuūṛṝḷeo')
 
 

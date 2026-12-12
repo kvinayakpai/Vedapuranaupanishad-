@@ -9,7 +9,7 @@ C = dict(zip('कखगघङचछजझञटठडढणतथदधनपफ
              'k kh g gh ṅ c ch j jh ñ ṭ ṭh ḍ ḍh ṇ t th d dh n p ph b bh m y r l v ś ṣ s h ḷ'.split()))
 def translit(s):
     out = []; i = 0
-    s = re.sub('[॒॑]', '', s)
+    s = re.sub('[॒॑\u1cd5]', '', s)
     while i < len(s):
         ch = s[i]
         if ch in C:

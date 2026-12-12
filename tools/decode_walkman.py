@@ -7,6 +7,7 @@ mantra (tools/iast_check.py) and against page images; how each glyph was settled
 """
 H = '्'
 ANU, SVA = '॒', '॑'
+CUP = '\u1cd5'   # the cup printed below a syllable (independent svarita), shown with the closest Unicode sign
 G = {}
 def put(kind, table):
     for k, v in table.items(): G[k] = (kind, v)
@@ -15,7 +16,7 @@ put('F', {'d': 'क', 'x': 'ग', 'Ä': 'ङ', 'p': 'च', 'N': 'छ', 't': 'ज
           'r': 'त', '/': 'ध', 'n': 'द', 'u': 'न', 'i': 'प', 'c': 'ब', 'e': 'म', ';': 'य', 'j': 'र', 'y': 'ल',
           'o': 'व', 'l': 'स', 'g': 'ह', 'G': 'ळ', 'æ': 'द्र', 'K': 'ज्ञ', '¼': 'द्ध', '|': 'द्य', '}': 'द्व', 'J': 'श्र',
           'Ø': 'क्र', 'Á': 'द्म', ':': 'रू', '#': 'रु', 'Ñ': 'कृ', 'à': 'ह्व', 'í': 'द्द', 'â': 'हृ',
-          'Â': 'न्न', 'Ï': 'स्र', 'ã': 'ह्म', 'á': 'ह्य', '‰': 'द्भ', 'Ê': 'ह्ण', 'É': 'ह्न', 'ƒ': 'क्त', 'ß': 'ह्र',
+          'Â': 'न्न', 'Ï': 'स्र', 'ã': 'ह्म', 'á': 'ह्य', '‰': 'द्भ', 'Ê': 'ह्ण', 'É': 'ह्न', 'ƒ': 'ङ्क्त', 'ß': 'ह्र',
           '†': 'ङ्घ', 'ChanakyaB:X': 'ङ्ग',
           'ChanakyaB:V': 'ङ्क', '…': 'ङ्ख', 'ChanakyaB:b': 'ड्ढ'})
 # half consonants (take the ा stem k to become full)
@@ -29,7 +30,7 @@ put('P', {'f': (False, ''), '¯': (False, 'ं'), '£': (True, ''), '²': (True,
 put('R', {'Z': '', '±': 'ं'})
 put('M', {'a': 'ं', '¡': 'ँ', '%': 'ः', '§': 'ꣳ', '¦': 'ꣳ', 'Chanakyas:¯': 'ं'})
 put('I', {'v': 'अ', 'b': 'इ', 'm': 'उ', ',': 'ए', '_': 'ऋ', 'Å': 'ऊ', 'Í': 'ऋ', '½': 'ऋ'})
-put('C', {'¨': SVA, 'Chanakyas:~': SVA})   # accent marks that sit in the letter font itself
+put('C', {'¨': CUP, 'Chanakyas:~': SVA})   # accent marks that sit in the letter font itself
 put('Q', {'Q': ''})                         # stem that turns व→क, प→फ, उ→ऊ
 put('N', {'acc: ': '', 'Chanakyas: ': '', 'ChanakyaB: ': ''})
 put('X', {'¿': 'ऽ', 'A': '।', ' ': ' ', '&': '-', '-': '-'})

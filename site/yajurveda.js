@@ -12,7 +12,7 @@ const get = (p) => cache[p] || (cache[p] = fetch(p, { cache: 'no-cache' }).then(
 const S = { view: 'chapters', ch: 0, m: 0, accents: localStorage.getItem('yv-accents') !== 'off', heads: localStorage.getItem('yv-heads') === 'on', iast: localStorage.getItem('yv-iast') !== 'off' };
 let INDEX = null;
 
-const ACC = /[॒॑]/g;
+const ACC = /[॒॑\u1cd5]/g;
 const show = (t) => (S.accents ? t : t.replace(ACC, ''));
 const IACC = /[\u0331\u030d]/g;
 const showI = (t) => (S.accents ? t : t.replace(IACC, ''));

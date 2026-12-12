@@ -32,6 +32,9 @@ Result for all 40 chapters: 1,976 mantras, every chapter numbered 1 to N without
 - A vowel sign that the text layer repeats is read once (1.27 त्रैष्टु॑भेन, PDF page 49, where ु is in the text layer twice and printed once).
 - A devatā/ṛṣi heading that runs onto a second line is joined (1.22, 5.29, 5.30, 9.26, 11.58, 18.62, 21.29, 32.3).
 All three letter fixes were checked against the page image.
+- The Walkman glyph `ƒ` is ङ्क्त, not क्त: पङ्क्ति, पृङ्क्त, शिङ्क्ते, पाङ्क्ताय (18 places; PDF page 282 is one, checked against the image and the book's own transliteration).
+- The glyph `¨` is the cup the book prints below a syllable (as in यो᳕ऽस्मान्, PDF pages 841 and 1036), not the svarita stroke above. It is now written as U+1CD5, the Vedic sign whose shape matches the print (160 places); the accent switch hides it with the others, and the transliteration gives it the svarita stroke.
+- Spot check: one Sanskrit line from the middle page of each of the 40 chapters was read against the page image. The two fixes above came from it; the other lines matched.
 
 ## Generated transliteration
 
