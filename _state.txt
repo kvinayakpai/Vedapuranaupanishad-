@@ -1,0 +1,15 @@
+State (2026-12-12)
+
+Done
+- Survey of the 27 files (SURVEY.md).
+- Yajurveda Sanskrit read from the text layer for all 40 chapters: 1,976 mantras, numbered 1..N in every chapter, no unread glyph. Checked against the book's transliteration (1,943 at 97%+, 1,974 at 90%+) and by eye on pages 34, 35, 41, 55, 197, 834.
+- Data in data/yajurveda/. Landing page and Yajurveda reader.
+
+Next
+- Spot-check one page per chapter against the page image, accents especially (only six pages checked by eye so far).
+- Mantra headings that run over two lines in the book are cut short in mantras/NN.json (for example 1.22, 5.29); fix in tools/segment_yv.py.
+- Decide with Vinayak whether the book's transliteration and English may be published.
+- Next text, when he picks it.
+
+Open questions
+- GitHub Pages: switch on in Settings > Pages (main, root) for the site to be served.
