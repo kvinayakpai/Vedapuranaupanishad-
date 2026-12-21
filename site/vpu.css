@@ -35,3 +35,7 @@ mark { background: var(--hl); color: inherit; }
 .book .s { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-fade); margin-top: 4px; }
 .book .s.ready { color: #3f7a4a; }
 .book a.open { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--rust); text-decoration: none; }
+
+.sl-kn { font-family: 'Noto Sans Kannada', 'Tiro Kannada', sans-serif; font-size: 15px; line-height: 1.7; color: var(--ink); margin-top: 6px; }
+.focus-card .sl-kn { font-size: 18px; }
+.kn-label { font-family: 'Noto Sans Kannada', sans-serif; font-size: 12.5px; color: var(--ink-soft); margin: 2px 0 10px; }

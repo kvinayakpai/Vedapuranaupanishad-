@@ -22,3 +22,7 @@ Other texts are added to this table when work on them starts. `SURVEY.md` lists 
 ## What is published and what is held back
 
 The book's footer reads: "All rights reserved with publisher. Not for commercial or non-commercial distribution." The Sanskrit of the Yajurveda is published here. The book's transliteration and English translation are kept out of this public repository, because the publisher does not allow their distribution; they are used privately only to check the Sanskrit. The transliteration shown on the site (`data/yajurveda/iast/`) is not the book's: `tools/translit_iast.py` makes it from the repo's own Sanskrit, letter by letter. The PDF itself and its page images are not committed.
+
+## Kannada meaning (added Dec 21)
+
+At the owner's request, `data/yajurveda/kn/NN.json` holds a Kannada meaning for each mantra: a machine translation made by Claude, an AI, directly from the Sanskrit in `data/yajurveda/sa/`. It does not use the book's English (which stays private and unused) or any commentary, and the site labels it as machine-made and possibly wrong. It is added chapter by chapter.
